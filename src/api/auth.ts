@@ -1,15 +1,43 @@
+import axiosLotus from './axiosLotus';
+
 export const login = async (email: string, password: string) => {
-  const response = await fetch('http://your-backend-api-url/api/login', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ email, password }),
-  });
-
-  if (!response.ok) {
-    throw new Error('Đăng nhập thất bại');
+  try {
+    const response = await axiosLotus.post('/api/login', {
+      email,
+      password,
+    });
+    
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error?.response?.data?.message || 'Đăng nhập thất bại');
   }
+};
 
-  return await response.json(); // Trả về dữ liệu người dùng
+export const registerEmail = async (email: string, password: string) => {
+  try {
+    const response = await axiosLotus.post('/api/register/email', {
+      email,
+      password,
+    });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error?.response?.data?.message || 'Đăng ký thất bại');
+  }
+};
+
+export const registerComplete = async (token: string, userData: {
+  name: string;
+  role: 'student' | 'teacher';
+  classId?: string;
+}) => {
+  try {
+    const response = await axiosLotus.post('/api/register/complete', {
+      token,
+      ...userData,
+    });
+    
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error?.response?.data?.message || 'Đã xảy ra lỗi trong quá trình đăng ký.');
+  }
 };

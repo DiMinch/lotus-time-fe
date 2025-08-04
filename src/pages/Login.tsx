@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { login } from '../api/auth'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import LotusPasswordField from '../components/common/LotusPasswordField'
 import LotusTextField from '../components/common/LotusTextField'
 import LotusButton from '../components/common/LotusButton'
@@ -13,6 +13,7 @@ const Login = () => {
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [open, setOpen] = useState(false)
+    const navigate = useNavigate()
 
     const { snackbar, showError, showSuccess, hideSnackBar, clearMessage } = useLotusSnackBarHook()
 
@@ -34,6 +35,9 @@ const Login = () => {
         try {
             await login(email.trim(), password)
             showSuccess('Đăng nhập thành công!')
+            setTimeout(() => {
+                navigate('/dashboard')
+            }, 2000)
         } catch (error: any) {
             showError(error?.message || 'Đăng nhập không thành công!')
             setOpen(true)

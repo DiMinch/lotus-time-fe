@@ -36,7 +36,7 @@ const Register1 = () => {
         }
         setLoading(true)
         try {
-            await registerEmail(email.trim(), password)
+            await registerEmail(email.trim(), password, confirmPassword)
             setSuccess(true)
             showSuccess('Đăng ký thành công! Hãy kiểm tra mail.')
             setTimeout(() => {

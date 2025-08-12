@@ -1,47 +1,49 @@
 import { useState } from 'react'
-import { TextField, Button, IconButton, CircularProgress, Snackbar, Alert } from '@mui/material'
-import { Visibility, VisibilityOff } from '@mui/icons-material'
 import { login } from '../api/auth'
-import { Link } from 'react-router-dom'
-import InputAdornment from '@mui/material/InputAdornment'
+import { Link, useNavigate } from 'react-router-dom'
+import LotusPasswordField from '../components/common/LotusPasswordField'
+import LotusTextField from '../components/common/LotusTextField'
+import LotusButton from '../components/common/LotusButton'
+import LotusSnackBar from '../components/common/LotusSnackBar'
+
+import { useLotusSnackBarHook } from '../hooks/useLotusSnackBarHook'
 
 const Login = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
     const [open, setOpen] = useState(false)
+    const navigate = useNavigate()
 
-    const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setEmail((e.target as HTMLInputElement).value)
-    }
+    const { snackbar, showError, showSuccess, hideSnackBar, clearMessage } = useLotusSnackBarHook()
 
-    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPassword((e.target as HTMLInputElement).value)
+    const validate = () => {
+        if (!email || !password) return 'Vui lòng điền đầy đủ thông tin.'
+        if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) return 'Email không hợp lệ.'
+        return ''
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        const validationError = validate()
+        if (validationError) {
+            showError(validationError)
+            setLoading(false)
+            return
+        }
         setLoading(true)
-        setError('')
         try {
             await login(email.trim(), password)
+            showSuccess('Đăng nhập thành công!')
+            setTimeout(() => {
+                navigate('/dashboard')
+            }, 2000)
         } catch (error: any) {
-            setError(error?.message || 'Đăng nhập không thành công!')
+            showError(error?.message || 'Đăng nhập không thành công!')
             setOpen(true)
         } finally {
             setLoading(false)
         }
-    }
-
-    const handleClickShowPassword = () => {
-        setShowPassword(!showPassword)
-    }
-
-    const handleClose = (_event?: any | Event, reason?: string) => {
-        if (reason === 'clickaway') return
-        setOpen(false)
     }
 
     return (
@@ -56,140 +58,26 @@ const Login = () => {
                     Đăng Nhập
                 </h2>
                 <form onSubmit={handleSubmit} className='flex flex-col gap-5'>
-                    <TextField
+                    <LotusTextField
                         label='Email'
-                        variant='outlined'
-                        fullWidth
                         value={email}
-                        onChange={handleEmailChange}
-                        slotProps={{
-                            input: {
-                                style: {
-                                    spellcheck: 'false',
-                                    autofocus: 'false'
-                                }
-                            }
-                        }}
-                        sx={{
-                            '& label': {
-                                color: 'var(--primary-text-color)'
-                            },
-                            '& label.Mui-focused': {
-                                color: 'var(--primary-text-color)'
-                            },
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'var(--primary-color)' // viền mặc định
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'var(--primary-color-hover)' // viền hover
-                                },
-                                '&.Mui-focused fieldset': {
-                                    borderColor: 'var(--primary-color)' // viền khi focus
-                                }
-                            },
-                            input: {
-                                color: 'var(--primary-text-color)'
-                            }
-                        }}
+                        onChange={(e) => setEmail(e.currentTarget.value)}
+                        required
                     />
-                    <TextField
+                    <LotusPasswordField
                         label='Mật khẩu'
-                        variant='outlined'
-                        type={showPassword ? 'text' : 'password'}
-                        fullWidth
                         value={password}
-                        onChange={handlePasswordChange}
-                        sx={{
-                            '& label': {
-                                color: 'var(--primary-text-color)'
-                            },
-                            '& label.Mui-focused': {
-                                color: 'var(--primary-text-color)'
-                            },
-                            '& .MuiOutlinedInput-root': {
-                                '&        fieldset': {
-                                    borderColor: 'var(--primary-color)' // viền mặc định
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'var(--primary-color-hover)' // viền hover
-                                },
-                                '&.Mui-focused fieldset': {
-                                    borderColor: 'var(--primary-color)' // viền khi focus
-                                }
-                            },
-                            input: {
-                                color: 'var(--primary-text-color)'
-                            }
-                        }}
-                        slotProps={{
-                            input: {
-                                style: {
-                                    spellcheck: 'false',
-                                    autofocus: 'false'
-                                },
-                                endAdornment: (
-                                    <InputAdornment position='end'>
-                                        <IconButton
-                                            onClick={handleClickShowPassword}
-                                            aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                                            sx={{
-                                                outline: 'none',
-                                                boxShadow: 'none',
-                                                border: 'none',
-                                                '&:focus': {
-                                                    outline: 'none',
-                                                    boxShadow: 'none',
-                                                    border: 'none'
-                                                },
-                                                '&:focus-visible': {
-                                                    outline: 'none',
-                                                    boxShadow: 'none',
-                                                    border: 'none'
-                                                }
-                                            }}
-                                        >
-                                            {showPassword ? <VisibilityOff /> : <Visibility />}
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
-                            }
-                        }}
+                        onChange={(e) => setPassword(e.currentTarget.value)}
+                        required
                     />
                     <div className='flex justify-end text-sm'>
                         <Link to='/forgot-password' className='italic'>
                             Forgot password
                         </Link>
                     </div>
-                    <Button
-                        type='submit'
-                        fullWidth
-                        variant='contained'
-                        color='primary'
-                        sx={{
-                            py: 1.5,
-                            backgroundColor: 'var(--primary-color)',
-                            color: 'white',
-                            fontWeight: 'bold',
-                            fontSize: '16px',
-                            transition: 'background-color 0.3s',
-                            '&:hover': {
-                                backgroundColor: 'var(--primary-color-hover)'
-                            },
-                            '&:active': {
-                                backgroundColor: 'var(--primary-color)'
-                            },
-                            '&:focus': {
-                                outline: 'none',
-                                boxShadow: 4,
-                                border: 'none'
-                            }
-                        }}
-                        disabled={loading}
-                        endIcon={loading ? <CircularProgress color='inherit' size={20} /> : null}
-                    >
+                    <LotusButton type='submit' loading={loading}>
                         Đăng Nhập
-                    </Button>
+                    </LotusButton>
                     <div className='text-center mt-4'>
                         <span className='text-gray-600'>Chưa có tài khoản? </span>
                         <Link to='/register'>Đăng ký</Link>
@@ -197,26 +85,13 @@ const Login = () => {
                 </form>
             </div>
 
-            <Snackbar
-                open={open}
-                autoHideDuration={4000}
-                onClose={handleClose}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                slotProps={{
-                    transition: {
-                        onExited: () => setError('')
-                    }
-                }}
-            >
-                <Alert
-                    onClose={handleClose}
-                    severity='error'
-                    variant='filled'
-                    sx={{ width: '100%', fontWeight: 'bold', fontSize: '16px' }}
-                >
-                    {error}
-                </Alert>
-            </Snackbar>
+            <LotusSnackBar
+                open={snackbar.open}
+                message={snackbar.message}
+                severity={snackbar.severity}
+                onClose={hideSnackBar}
+                onMessageClear={clearMessage}
+            />
         </div>
     )
 }

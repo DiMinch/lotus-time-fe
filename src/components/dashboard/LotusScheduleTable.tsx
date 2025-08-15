@@ -15,6 +15,7 @@ interface ScheduleItem {
     id: string
     className: string
     teacher: string
+    room: string
     time: string
     type: 'main' | 'ta'
 }
@@ -31,7 +32,6 @@ export const LotusScheduleTable: React.FC<LotusScheduleTableProps> = ({
     return (
         <Card>
             <CardContent>
-                .
                 <Typography variant='h6' sx={{ mb: 2, fontWeight: 'bold' }}>
                     {title}
                 </Typography>
@@ -41,6 +41,7 @@ export const LotusScheduleTable: React.FC<LotusScheduleTableProps> = ({
                             <TableRow>
                                 <TableCell>Lớp</TableCell>
                                 <TableCell>Giáo viên</TableCell>
+                                <TableCell>Phòng</TableCell>
                                 <TableCell>Thời gian</TableCell>
                                 <TableCell>Loại</TableCell>
                             </TableRow>
@@ -50,6 +51,7 @@ export const LotusScheduleTable: React.FC<LotusScheduleTableProps> = ({
                                 <TableRow key={schedule.id}>
                                     <TableCell>{schedule.className}</TableCell>
                                     <TableCell>{schedule.teacher}</TableCell>
+                                    <TableCell>{schedule.room}</TableCell>
                                     <TableCell>{schedule.time}</TableCell>
                                     <TableCell>
                                         <Chip

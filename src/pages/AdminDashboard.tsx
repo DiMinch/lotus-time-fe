@@ -151,22 +151,25 @@ const AdminDashboard: React.FC = () => {
     const upcomingSchedules = [
         {
             id: '1',
-            className: 'Beginner A1',
+            className: 'L05',
             teacher: 'Cô Mai',
+            room: 'Room 1',
             time: '14:00 - 15:30',
             type: 'main' as const
         },
         {
             id: '2',
-            className: 'Intermediate B1',
+            className: 'L26',
             teacher: 'Thầy Nam',
+            room: 'Room 1',
             time: '16:00 - 17:30',
             type: 'main' as const
         },
         {
             id: '3',
-            className: 'Advanced C1',
+            className: 'L01',
             teacher: 'Ms. Sarah',
+            room: 'Room 4',
             time: '18:00 - 19:30',
             type: 'ta' as const
         }
@@ -174,7 +177,7 @@ const AdminDashboard: React.FC = () => {
 
     return (
         <LotusDashboardLayout>
-            <LotusDashboardHeader title='Dashboard' />
+            <LotusDashboardHeader title='Admin Dashboard' />
             <Box sx={{ p: 3 }}>
                 {/*Stats Cards*/}
                 <Grid container spacing={3} sx={{ mb: 4 }}>
@@ -186,16 +189,16 @@ const AdminDashboard: React.FC = () => {
                 </Grid>
 
                 {/*Quick Actions*/}
-                <LotusQuickActionGrid title='Hành động nhanh' actions={quickActions} />
+                <LotusQuickActionGrid title='Thao tác nhanh' actions={quickActions} />
 
                 <Grid container spacing={3}>
                     {/*Recent Activities*/}
-                    <Grid size={{ xs: 12, md: 4 }}>
+                    <Grid size={4}>
                         <LotusActivityList title='Hoạt động gần đây' activities={recentActivities} />
                     </Grid>
 
                     {/*Upcoming Schedules*/}
-                    <Grid size={{ xs: 12, md: 4 }}>
+                    <Grid size='grow'>
                         <LotusScheduleTable title='Lịch học hôm nay' schedules={upcomingSchedules} />
                     </Grid>
                 </Grid>
